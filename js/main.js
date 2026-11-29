@@ -313,33 +313,10 @@ function downloadBook(url, filename, event) {
     return true;
   }
 
-  // 3. على متصفحات الحاسوب والأندرويد الحديثة عبر الويب (HTTP/HTTPS):
-  // تحميل قسري عبر Blob octet-stream لمنع فتح PDF داخل المتصفح أو الإضافات
-  if (event) event.preventDefault();
-  showToast(`📥 جَارٍ تَحْمِيلُ «${bookCleanTitle}» مُبَاشَرَةً...`);
-
-  fetch(url)
-    .then((response) => {
-      if (!response.ok) throw new Error('Fetch status: ' + response.status);
-      return response.blob();
-    })
-    .then((originalBlob) => {
-      triggerBlobDownload(originalBlob, filename);
-      showToast(`✅ تَمَّ بَدْءُ تَحْمِيلِ «${bookCleanTitle}» بِنَجَاح!`);
-    })
-    .catch((err) => {
-      console.warn('Blob fetch failed, trying offline fallback or anchor:', err);
-      loadOfflineBookScript(url)
-        .then((b64) => {
-          triggerBlobDownload(base64ToUint8Array(b64), filename);
-          showToast(`✅ تَمَّ بَدْءُ تَحْمِيلِ «${bookCleanTitle}» بِنَجَاح!`);
-        })
-        .catch(() => {
-          standardAnchorFallback(url, filename);
-        });
-    });
-
-  return false;
+  // 3. على متصفحات الحاسوب والأندرويد عبر الويب (HTTP/HTTPS - نفس النطاق):
+  // نترك المتصفح يبدأ التحميل الأصلي فوراً في 0 مللي ثانية ليظهر شريط التقدم مباشرة دون انتظار fetch في الذاكرة
+  showToast(`📥 جَارٍ بَدْءُ تَحْمِيلِ «${bookCleanTitle}» مُبَاشَرَةً...`);
+  return true;
 }
 
 /**
